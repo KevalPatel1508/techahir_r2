@@ -7,4 +7,99 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Domain models will be added in Step 2 with the PostgreSQL and Prisma setup.
+enum UserRole { PLAYER HOST }
+enum GameStatus { WAITING LIVE FINISHED }
+
+model User {
+  id String @id @default(cuid())
+  name String
+  email String @unique
+  password String
+  role UserRole @default(PLAYER)
+  createdAt DateTime @default(now())
+  quizzes Quiz[]
+  games GamePlayer[]
+  answers Answer[]
+}
+
+model Quiz {
+  id String @id @default(cuid())
+  title String
+  description String?
+  hostId String
+  host User @relation(fields: [hostId], references: [id])
+  questions Question[]
+  games Game[]
+  createdAt DateTime @default(now())
+}
+
+model Question {
+  id String @id @default(cuid())
+  quizId String
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  text String
+  correctIndex Int
+  order Int
+  options Option[]
+  answers Answer[]
+}
+
+model Option {
+  id String @id @default(cuid())
+  questionId String
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  text String
+  index Int
+}
+
+model Game {
+  id String @id @default(cuid())
+  code String @unique
+  quizId String
+  quiz Quiz @relation(fields: [quizId], references: [id])
+  status GameStatus @default(WAITING)
+  startedAt DateTime?
+  endedAt DateTime?
+  players GamePlayer[]
+  answers Answer[]
+  history LeaderboardHistory[]
+}
+
+model GamePlayer {
+  id String @id @default(cuid())
+  gameId String
+  userId String
+  score Int @default(0)
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id])
+  answers Answer[]
+  joinedAt DateTime @default(now())
+  @@unique([gameId, userId])
+}
+
+model Answer {
+  id String @id @default(cuid())
+  gameId String
+  questionId String
+  gamePlayerId String
+  userId String
+  optionIndex Int
+  correct Boolean
+  points Int
+  responseMs Int
+  submittedAt DateTime @default(now())
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id])
+  gamePlayer GamePlayer @relation(fields: [gamePlayerId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id])
+  @@unique([gameId, questionId, userId])
+}
+
+model LeaderboardHistory {
+  id String @id @default(cuid())
+  gameId String
+  question Int
+  snapshot Json
+  createdAt DateTime @default(now())
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+}
