@@ -1,0 +1,24 @@
+{
+  "name": "live-quiz-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "prisma": "prisma"
+  },
+  "dependencies": {
+    "bcrypt": "latest",
+    "cors": "latest",
+    "dotenv": "latest",
+    "express": "latest",
+    "ioredis": "latest",
+    "jsonwebtoken": "latest",
+    "socket.io": "latest"
+  },
+  "devDependencies": {
+    "@prisma/client": "6.16.2",
+    "prisma": "6.16.2"
+  }
+}
